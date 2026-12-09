@@ -25,7 +25,7 @@ const ConquianEngine = (() => {
     { value: 12, label: '12', name: 'Rey', seq: 9 }
   ];
 
-  function createShuffledDeck() {
+  function createDeck() {
     const deck = [];
     for (const suit of SUITS) {
       for (const rank of RANKS) {
@@ -41,8 +41,13 @@ const ConquianEngine = (() => {
         });
       }
     }
+    return deck;
+  }
+
+  function createShuffledDeck(random = Math.random) {
+    const deck = createDeck();
     for (let i = deck.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
+      const j = Math.floor(random() * (i + 1));
       [deck[i], deck[j]] = [deck[j], deck[i]];
     }
     return deck;
@@ -194,6 +199,7 @@ const ConquianEngine = (() => {
   }
 
   return {
+    createDeck,
     createShuffledDeck,
     countMeldedCards,
     isValidMeld,
@@ -1140,7 +1146,9 @@ function bootstrap() {
   GameStore.initGame();
 }
 
-if (document.readyState === 'loading') {
+if (typeof module === 'object' && module.exports) {
+  module.exports = ConquianEngine;
+} else if (document.readyState === 'loading') {
   window.addEventListener('DOMContentLoaded', bootstrap);
 } else {
   bootstrap();

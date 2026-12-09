@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Auditoría del primer experimento de Conquián</title>
+<style>
+:root{font:16px/1.6 system-ui,sans-serif;color:#182634;background:#f3f6fa}
+body{margin:0}main{max-width:990px;margin:auto;padding:32px 20px 56px}
+h1,h2,h3{line-height:1.2}h1{font-size:clamp(2rem,5vw,3.25rem);letter-spacing:-.04em;max-width:24ch;margin:.3em 0}
+h2{font-size:1.6rem}h3{font-size:1.1rem;margin-top:1.65em}
+section{background:white;border:1px solid #d6e0e9;border-radius:12px;padding:clamp(15px,3.3vw,32px);margin-top:22px}
+p,ul,ol{max-width:84ch}a{color:#124e92}.muted{color:#455d73}.scroll{overflow:auto}
+table{width:100%;border-collapse:collapse;font-size:.9rem;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:650;margin:0 0 8px}th,td{text-align:left;padding:8px 12px;border-bottom:1px solid #d6e0e9}
+thead th{background:#e8eff6}tbody tr:nth-child(even){background:#f6f9fb}li{margin:.25em 0}
+code,pre{font-family:ui-monospace,monospace;background:#eaf1f6}code{padding:.1em .25em}pre{overflow:auto;padding:12px}
+</style>
+</head>
+<body><main>
+<header>
+<h1>Auditoría del primer experimento de Conquián</h1>
+<p class="muted">Semilla raíz 20261209 · 20,000 resultados archivados · siete pruebas controladas · sin partidas nuevas</p>
+</header>
+
+<section>
+<h2>Conclusión antes de escalar</h2>
+<p><strong>Conviene corregir la evaluación terminal y medir discrepancias sobre estados compartidos antes de ejecutar las 100,000 partidas.</strong> L1 sí usa un descarte decisivo en un escenario controlado. En el torneo, el registro fue casi siempre vacío cuando se llamó a la estrategia y su efecto sobre el marcador fue imperceptible. Además, L0–L2 sobrevaloran salidas futuras con el mazo agotado. Este defecto hace que parte de la comparación con L3 mida la corrección del horizonte además del acceso a más información.</p>
+<p>La auditoría leyó los CSV individuales, verificó las trazas guardadas y revaluó cada estado archivado con todos los niveles. Las alternativas se compararon con el mismo historial y las mismas acciones legales. Ninguna alternativa hizo avanzar la trayectoria ni generó un reparto de prueba. Las pruebas de esta auditoría usan posiciones prefijadas. Las estrategias, el motor y los resultados preliminares siguen en la versión auditada. <a href="torneo-partidas.csv">CSV del torneo</a> · <a href="memoria-partidas.csv">CSV de memoria</a> · <a href="../simulator/audit.mjs">Análisis reproducible</a></p>
+</section>
+
+<section>
+<h2>Por qué el reporte muestra cero para L1</h2>
+<p>El contador acumuló <strong>368 identidades recordadas en 95,748 llamadas</strong>, una media de <strong>0.003843</strong> que el HTML redondeó a cero. Las 368 unidades son un máximo de 368 llamadas con memoria no vacía, o el 0.384 % de las llamadas. Una llamada puede contribuir varias identidades. El numerador suma el tamaño del registro cuando hay alternativas y el denominador incluye también las llamadas con una sola acción. La métrica mide disponibilidad al decidir y no identifica qué descartes cambiaron la puntuación o la acción. <a href="../simulator/strategy.mjs">strategy.mjs, líneas 196–203</a> · <a href="../simulator/engine.mjs">engine.mjs, líneas 95–109</a> · <a href="../simulator/experiment.mjs">experiment.mjs, líneas 145–169</a> · <a href="../simulator/report.mjs">report.mjs, líneas 6–10</a></p>
+<p>L1 solo guarda un rechazo <em>definitivo</em> si en ese momento completa un par de la mano o encaja en una liga propia. Lo olvida cuando deja de cumplir ese filtro. Después del cambio inicial, la mano solo pierde cartas y un par nuevo no aparece por extracción. Los rechazos con una salida viva alternativa suelen modificar el valor por un margen menor al necesario para cambiar el pago. Una carta que solo sirve para pegar puede entrar al registro, pero el evaluador ofensivo no valora salidas de pegado futuras. Además, una carta que encaja en una liga propia normalmente se usa o se fuerza al ser ofrecida. <a href="../simulator/strategy.mjs">strategy.mjs, líneas 37–40, 67–105 y 134–194</a> · <a href="../simulator/engine.mjs">engine.mjs, líneas 219–243</a></p>
+<p>En el directo L0–L1 hubo 169 victorias de L0, 168 de L1 y 330 empates. Son 667 partidas y el bloque final es parcial. En 3,334 comparaciones con el mismo rival, reparto, posición y primer turno, sustituir L0 por L1 no cambió ninguna victoria, derrota o empate. Hubo diferencias pequeñas en otros contadores, por ejemplo 10,896 pagos frente a 10,895 al sumar el torneo por nivel. <a href="torneo.json">Agregados del torneo</a> · <a href="../simulator/audit.mjs">Emparejamiento de resultados</a></p>
+</section>
+
+<section>
+<h2>Cuántas decisiones cambiaron</h2>
+<p>Los CSV conservan resultados y duración, y los JSON guardan revisiones de inferencia solo para L4 y su variante selectiva. Por eso <strong>no hay una tasa global medible para cada transición</strong>. Los ejemplos contienen 11 registros de cuatro trayectorias y una sola semilla, 83714902. Al eliminar estados con la misma observación e historial quedaron 26 decisiones con alternativas. Todas las decisiones archivadas se reprodujeron con su política original antes de comparar los demás niveles. <a href="../simulator/experiment.mjs">experiment.mjs, líneas 52–61 y 228–230</a> · <a href="../simulator/audit.mjs">Reconstrucción y deduplicación</a></p>
+<div class="scroll"><table>
+<caption>Comparación sobre los mismos estados archivados y sobre desenlaces emparejados del torneo</caption>
+<thead><tr><th scope="col">Cambio de nivel</th><th scope="col">Acción distinta en el archivo</th><th scope="col">Desenlace distinto en el torneo</th></tr></thead>
+<tbody>
+<tr><th scope="row">L0 → L1</th><td>0/26 · 0 %</td><td>0/3,334 · 0 %</td></tr>
+<tr><th scope="row">L1 → L2</th><td>0/26 · 0 %</td><td>181/3,332 · 5.43 %</td></tr>
+<tr><th scope="row">L2 → L3</th><td>0/26 · 0 %</td><td>193/3,331 · 5.79 %</td></tr>
+<tr><th scope="row">L3 → L4</th><td>3/26 · 11.54 %</td><td>154/3,330 · 4.62 %</td></tr>
+<tr><th scope="row">L4 → L4-selectivo</th><td>0/26 · 0 %</td><td>La variante selectiva se evaluó en la suite de memoria</td></tr>
+</tbody></table></div>
+<p>El segundo porcentaje cuenta escenarios donde cambia el resultado al sustituir al jugador focal, con el mismo oponente. Una decisión temprana puede alterar varios turnos sin cambiar ese resultado. Los tres cambios observables del archivo fueron pagos. La selección de ejemplos favorece trazas con revisiones de L4 y el archivo cubre una sola semilla, por lo que el 11.54 % describe la muestra y no estima una frecuencia poblacional. <a href="../simulator/audit.mjs">Comparaciones archivadas</a></p>
+<p>La telemetría completa de L4 sí identifica el efecto local de activar su posterior frente a su evaluación básica. Cambió <strong>1,233 de 96,073 decisiones del torneo (1.28 %)</strong>, o 1,233 de 21,095 llamadas con inferencia (5.84 %). De los cambios, 1,195 fueron pagos (96.92 %) y 38 fueron decisiones sobre el centro. En la suite de memoria, tanto L4 como el selectivo cambiaron 104 de 7,874 llamadas frente a su referencia básica (1.32 %). Activaron inferencia 1,671 y 980 veces, respectivamente. <a href="torneo.json">Telemetría del torneo</a> · <a href="memoria.json">Telemetría de memoria</a></p>
+</section>
+
+<section>
+<h2>Pruebas de memoria y calidad ofensiva</h2>
+<p>El caso principal presenta 4 y 6 de espadas junto con 5 y 7 de bastos. La única carta que completa el primer par es el 5 de espadas. La segunda pareja conserva su 6 de bastos como salida. Con las mismas ligas y opciones visibles se comparó el pago antes y después de registrar el rechazo definitivo del 5 de espadas. L0 sigue rompiendo la pareja viva. Los niveles con memoria pasan a romper la pareja clausurada. La prueba también verifica que un pase temporal o un descarte ajeno a la mano no active ese cambio en L1. <a href="../simulator/audit.test.mjs">Escenarios controlados</a></p>
+<div class="scroll"><table>
+<caption>Carta pagada en la prueba de la última salida</caption>
+<thead><tr><th scope="col">Nivel</th><th scope="col">Sin el recuerdo</th><th scope="col">Con el rechazo recordado</th></tr></thead>
+<tbody>
+<tr><th scope="row">L0</th><td>7 de bastos</td><td>7 de bastos</td></tr>
+<tr><th scope="row">L1</th><td>7 de bastos</td><td>6 de espadas</td></tr>
+<tr><th scope="row">L2 y L3</th><td>5 de bastos</td><td>4 de espadas</td></tr>
+<tr><th scope="row">L4 y L4-selectivo</th><td>5 de bastos</td><td>6 de espadas</td></tr>
+</tbody></table></div>
+<p>El evaluador compartido reconoce ligas legales, prioriza una novena carta inmediata y anticipa el mejor pago después de bajar una combinación. Conserva pares con más salidas y elimina de ese conteo los descartes que la estrategia recuerda. Estas decisiones son razonables como heurística. Su horizonte es corto, puntúa cada carta por separado y puede valorar dos veces la misma salida de un par. La afinidad por rango o palo se suma incluso cuando todas las salidas de ese par ya están bloqueadas. Los futuros extremos de ligas expuestas y, en especial, las salidas para ganar con ocho cartas en mesa quedan fuera del término de continuación. L3 también cambia el tamaño del universo desconocido al recordar cartas. Puede alterar las probabilidades de otras salidas aunque el descarte recordado no complete ningún par. <a href="../simulator/strategy.mjs">strategy.mjs, líneas 57–105 y 210–232</a></p>
+<p><strong>Defecto terminal reproducido.</strong> Con el último 6 de espadas boca arriba, pegarlo a 3–4–5 de espadas deja tablas. Si se pasa, el rival con seis ligadas y 7 y 10 de espadas puede bajar 6–7–10 y ganar. L0, L1 y L2 pasan en esa posición. L3, L4 y L4-selectivo pegan. El camino sin <code>odds</code> conserva un horizonte fijo de cuatro extracciones aunque queden cero. El camino de L3 reduce el horizonte con el tamaño del mazo. El motor caracteriza la situación sin revelar al jugador esa mano rival. El resultado ilustra una derrota evitable bajo cualquier distribución compatible de la mano rival, ya que pegar garantiza tablas y pasar como máximo empata. <a href="../simulator/audit.test.mjs">Prueba de caracterización terminal</a> · <a href="../simulator/strategy.mjs">strategy.mjs, líneas 93–104</a> · <a href="../simulator/engine.mjs">engine.mjs, líneas 188–195 y 238–245</a></p>
+<p><strong>El riesgo básico tampoco aísla solo la observación del rival.</strong> L2 activa el cálculo de pares ocultos incluso con cero señales. L3 cambia además el peso de ese cálculo y el horizonte ofensivo. En L2 el valor <code>win</code> puede exceder <code>use</code> porque el factor 0.8 solo reduce este último. El retorno temprano por pegado público también puede omitir una liga ganadora de más de una carta. La posterior de L4 sí examina ligas ganadoras largas, aunque sus ponderaciones siguen siendo heurísticas. Los contrastes L1–L2 y L2–L3 combinan cambios de información y de evaluación. <a href="../simulator/strategy.mjs">strategy.mjs, líneas 108–124 y 234–250</a> · <a href="../simulator/opponent.mjs">opponent.mjs, líneas 29–53</a></p>
+</section>
+
+<section>
+<h2>Por qué hay tantos empates</h2>
+<p>Los CSV registran <strong>4,949/10,000 tablas en el torneo (49.49 %)</strong> y <strong>5,466/10,000 en memoria (54.66 %)</strong>. Todas llegaron entre los turnos 25 y 32. Con el cambio omitido, quedan 24 cartas por voltear después del reparto. Si se agotan y termina de resolverse la oferta pendiente antes de que alguien llegue a nueve, el motor declara empate. Una vez que un jugador llega a ocho ligadas con la mano vacía, necesita una carta que pueda pegar a la mesa. Si nadie la ofrece, permanecerá en ocho. En las cuatro trayectorias archivadas el mazo llegó a cero, el marcador acabó 4–8 y la única extensión geométrica del lado de ocho, el 5 de copas, ya estaba en otra liga propia. <a href="torneo-partidas.csv">Resultados individuales del torneo</a> · <a href="memoria-partidas.csv">Resultados individuales de memoria</a> · <a href="../simulator/engine.mjs">engine.mjs, líneas 49–54, 188–195 y 209–248</a></p>
+<p>El archivo permite explicar el mecanismo y descartar que el corte de seguridad del turno 80 esté etiquetando partidas como tablas. No guarda marcadores finales ni salidas por partida, así que no permite repartir causalmente el 49.49 % entre manos sin salidas, decisiones subóptimas y otros finales. Tampoco permite atribuir la diferencia entre suites a la memoria, porque cambian los rivales y la suite de memoria reutiliza solo 42 de los 167 repartos del torneo. <a href="../simulator/experiment.mjs">experiment.mjs, líneas 16–19 y 46–51</a> · <a href="../simulator/audit.mjs">Histograma de duración y semillas compartidas</a></p>
+</section>
+
+<section>
+<h2>Información privada, semillas y juego normal</h2>
+<ul>
+<li><strong>Separación de estado.</strong> La estrategia recibe su mano, las ligas públicas, los tamaños de mano rival y mazo, el centro y el turno. Recibe los eventos visibles y solo su notificación del cambio inicial. Se cambió una carta oculta rival por una del mazo y se invirtió su orden. La observación y la decisión de los seis perfiles permanecieron idénticas con el mismo historial y fuente de azar. El motor usa la mano real para validar y medir pagos aprovechables. No se encontró un flujo directo de identidades ocultas hacia los jugadores actuales. El aislamiento es de datos, dentro de un mismo proceso, y no protege frente a una estrategia arbitraria que pueda leer archivos o acceder a datos de orquestación. Las trazas combinadas son datos del auditor, por lo que no deben entregarse a una estrategia. <a href="../simulator/engine.mjs">engine.mjs, líneas 3–15, 72–96 y 150–169</a> · <a href="../simulator/audit.test.mjs">Prueba de sustitución de estado oculto</a></li>
+<li><strong>Barajado.</strong> Las 39 permutas toman un índice entre 0 e <code>i</code>, ambos incluidos. Es Fisher–Yates en orden descendente. Una secuencia prefijada reprodujo el orden esperado y conservó las 40 cartas. El generador determinista es Mulberry32, con estado de 32 bits. Sirve para repetir la primera tanda, pero su autor documenta que sus salidas de 32 bits no son equidistribuidas. Además, escalar un entero de 32 bits a un rango cuyo tamaño no divide 2³² introduce sesgo de discretización, aun con un generador uniforme. La prueba de permutaciones no certifica uniformidad, y no hay evidencia de que el PRNG explique la tasa de tablas. <a href="../game.js">game.js, líneas 47–55</a> · <a href="../simulator/rules.mjs">rules.mjs, líneas 7–16</a> · <a href="https://xlinux.nist.gov/dads/HTML/fisherYatesShuffle.html">NIST, Fisher–Yates</a> · <a href="https://gist.github.com/tommyettinger/46a874533244883189143505d203312c">Tommy Ettinger, Mulberry32</a></li>
+<li><strong>Semilla por reparto.</strong> El ejecutor descarta semillas derivadas duplicadas y reutiliza cada semilla para las cuatro rotaciones y los distintos enfrentamientos. La auditoría comprobó 167 semillas y 167 permutaciones únicas en el torneo, y 42 semillas y 42 permutaciones únicas en memoria. Las 42 se comparten entre suites. La unidad independiente para inferencia es el reparto y no cada partida repetida. <a href="../simulator/experiment.mjs">experiment.mjs, líneas 38–46 y 273–285</a> · <a href="../simulator/audit.mjs">Verificación de rotaciones y permutaciones</a></li>
+<li><strong>Flujos de azar.</strong> El mazo usa <code>rng(seed)</code> en una instancia separada. La estrategia obtiene una semilla por posición derivada con SHA‑256 y truncada a 32 bits. El recuerdo usa su propia instancia y la posterior genera otra por turno y carta del centro. Una prueba consumió diez llamadas Monte Carlo y verificó que el flujo de barajado no se movió. Separar el consumo evita que contar más hipótesis altere el reparto. La derivación de un dato de 32 bits no constituye una frontera de privacidad. Para estrategias de terceros conviene generar flujos separados a partir de una clave de orquestación que no reciban los jugadores. <a href="../simulator/engine.mjs">engine.mjs, líneas 49–54</a> · <a href="../simulator/experiment.mjs">experiment.mjs, líneas 38–46</a> · <a href="../simulator/strategy.mjs">strategy.mjs, líneas 126–144 y 245–250</a></li>
+<li><strong>Juego del navegador.</strong> Comparé <code>game.js</code> con el ZIP original. La ruta normal sigue llamando a <code>createShuffledDeck()</code> sin argumentos y usa el mismo <code>Math.random</code> para barajar, elegir diálogos y resolver el pegado de Don Ramiro. La inyección de un RNG solo pasa por la llamada explícita del simulador. El test de 39 llamadas usa un sustituto temporal de <code>Math.random</code> y comprueba que el modo determinista no lo invoca. <a href="../game.js">game.js, líneas 47–55, 227, 264 y 628</a> · <a href="../simulator/audit.test.mjs">Prueba del barajado por defecto</a></li>
+</ul>
+</section>
+
+<section>
+<h2>Antes de las 100,000 partidas</h2>
+<ol>
+<li>Dar a todos los niveles la misma evaluación explícita de victoria, tablas y derrota al agotarse el mazo. Usar el mismo horizonte público en el resto de turnos y conservar la prueba que demuestra la derrota evitable. Corregir también la consistencia entre riesgo de ganar y de aprovechar.</li>
+<li>Registrar decisiones pareadas sobre los mismos estados observables. Separar llamadas triviales, decisiones con alternativas, consultas con impacto en la puntuación y cambios de acción antes y después de aplicar el ahorcamiento. Guardar la fase, el margen, el marcador, el tamaño del mazo, la procedencia de la carta y las salidas. Reportar denominadores tanto para todas las decisiones como para las elegibles.</li>
+<li>Comparar cada habilidad con una ablación que cambie una sola entrada del mismo evaluador. Medir recuerdo selectivo, disponibilidad completa y señales del rival con la misma política ofensiva y el mismo cálculo básico de riesgo. Evaluar las extensiones de ligas como una mejora separada y medir si cambia la conclusión en ambos sentidos.</li>
+<li>Exportar causa terminal, marcador final, primera llegada a ocho y salidas de ambos jugadores. Preseleccionar trazas de semillas distintas antes de observar los resultados y estimar incertidumbre por reparto, sin tomar varias rotaciones como observaciones independientes.</li>
+<li>Versionar el PRNG del simulador, usar un generador de mayor estado con muestreo entero por rechazo y derivar flujos de reparto y estrategia por separado. Conservar la tanda preliminar como referencia y usar semillas de confirmación fijadas antes de revisar los resultados. Los cambios al simulador pueden mantenerse fuera del comportamiento normal del navegador.</li>
+</ol>
+<p>La prueba controlada establece que el recuerdo selectivo puede cambiar una decisión útil. Los resultados preliminares delimitan el efecto de la implementación actual y aún no separan cuánto aporta esa habilidad de cuánto permite aprovecharla el evaluador.</p>
+</section>
+
+<section>
+<h2>Reproducción y validación</h2>
+<pre><code>node --test simulator/audit.test.mjs
+node simulator/audit.mjs</code></pre>
+<p>Pasaron las siete pruebas dedicadas. Una caracteriza el defecto terminal actual y verifica las dos consecuencias reglamentarias. Se debe cambiar su expectativa cuando se corrija el defecto. La suite original incluye partidas completas y por eso no se volvió a ejecutar en esta auditoría. El segundo comando compara las decisiones de las trazas existentes y reconstruye los órdenes del mazo por semilla para verificar la unicidad. No ejecuta nuevas partidas. <a href="../simulator/audit.test.mjs">Pruebas</a> · <a href="../simulator/audit.mjs">Auditoría reproducible</a> · <a href="reporte.html">Reporte preliminar</a></p>
+</section>
+</main></body></html>
