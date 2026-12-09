@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Conquián Mexicano - Reglamento Oficial</title>
+  <meta name="theme-color" content="#072b1a">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="./icon-180.png">
+  <script src="./tailwind.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body class="felt-pattern">
+
+  <!-- HEADER SUPERIOR CON PADDING-LEFT 56PX -->
+  <header class="w-full safe-header flex items-center justify-between bg-black/45 backdrop-blur-sm border-b border-amber-400/20 shrink-0 z-20 gap-1.5">
+    <!-- Don Ramiro Info -->
+    <div class="flex flex-col leading-tight min-w-0">
+      <span class="text-[11px] font-bold text-amber-300 flex items-center gap-1 truncate">
+        <span class="truncate">Don Ramiro</span>
+        <span class="px-1 rounded text-[8px] bg-indigo-500/45 text-indigo-200 border border-indigo-400/40 shrink-0">AI</span>
+      </span>
+      <span id="cpu-stats-badge" class="text-[10px] font-semibold text-emerald-200/90 truncate">
+        Mano: 8 | Mesa: 0/9
+      </span>
+    </div>
+
+    <!-- Indicador de Fase / Turno -->
+    <div id="turn-pill" class="px-2 py-1 rounded-full text-[9px] sm:text-[10px] font-extrabold tracking-wide uppercase shadow-md bg-amber-400 text-slate-950 border border-amber-200 shrink-0">
+      Cambio Inicial
+    </div>
+
+    <!-- Controles del sitio -->
+    <div class="flex items-center gap-1 shrink-0">
+      <button id="btn-rules" class="w-7 h-7 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-amber-200 font-extrabold text-xs border border-white/15 flex items-center justify-center" aria-label="Reglas oficiales">
+        ?
+      </button>
+      <button id="btn-fullscreen" type="button" class="w-7 h-7 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-slate-200 border border-white/15 flex items-center justify-center" aria-label="Pantalla completa" aria-pressed="false" title="Pantalla completa">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5" />
+        </svg>
+      </button>
+      <button id="btn-restart" class="w-7 h-7 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 transition text-slate-200 border border-white/15 flex items-center justify-center" aria-label="Reiniciar partida">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- BANNER DE ESTADO Y DIÁLOGO DE DON RAMIRO -->
+  <div class="w-full px-3 py-1.5 bg-black/45 border-b border-amber-400/15 flex flex-col items-center justify-center shrink-0 gap-1">
+    <p id="fullscreen-message" class="text-xs text-amber-200 text-center empty:hidden" role="status"></p>
+    <p id="status-message" class="text-xs font-medium text-amber-100 text-center leading-tight w-full">
+      Cambio inicial: Elige 1 carta de tu mano para intercambiar con Don Ramiro.
+    </p>
+    <p id="hang-countdown" class="text-xs font-bold text-rose-200 tabular-nums empty:hidden"></p>
+    <div id="cpu-banter-bar" class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-indigo-950/90 border border-indigo-400/35 max-w-full">
+      <span class="text-[10px] font-bold text-indigo-300 shrink-0">Don Ramiro:</span>
+      <span id="cpu-banter-text" class="text-[11px] italic text-indigo-100 truncate">“¿Hacemos cambio de 1 carta para calentar el tapete?”</span>
+    </div>
+  </div>
+
+  <section id="game-result" hidden class="result-banner bg-amber-950/90 border-b border-amber-400/40 text-amber-100">
+    <div class="flex items-center justify-between gap-2 px-3 py-1.5 max-w-lg mx-auto">
+      <h2 id="gameover-title" class="text-sm font-bold" role="status"></h2>
+      <button id="btn-play-again" type="button" class="shrink-0 rounded-lg bg-amber-400 px-3 py-2 text-xs font-bold text-slate-950">Jugar de nuevo</button>
+    </div>
+  </section>
+
+  <!-- MESA CENTRAL -->
+  <main class="relative flex-1 w-full max-w-lg mx-auto px-2.5 py-1.5 flex flex-col justify-between overflow-y-auto gap-1.5">
+
+    <section class="ramiro-hand" aria-label="Mano de Don Ramiro">
+      <div class="ramiro-hand-copy">
+        <span class="font-display text-xs font-bold">Don Ramiro</span>
+        <span id="cpu-hand-count" class="text-xs text-amber-200"></span>
+      </div>
+      <button id="cpu-hand" class="ramiro-fan" type="button" aria-label="Intercambiar la carta seleccionada con Don Ramiro"></button>
+    </section>
+
+    <!-- Zona 1: Ligas de Don Ramiro -->
+    <section class="w-full rounded-2xl bg-black/25 border border-amber-400/15 p-1.5 flex flex-col min-h-[66px] max-h-[24%] shrink-0">
+      <div class="flex items-center justify-between px-1.5 mb-1">
+        <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-300/90">Ligas de Don Ramiro</span>
+        <span id="cpu-goal-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-black/45 text-amber-300 border border-amber-400/25">0 / 9</span>
+      </div>
+      <div id="cpu-melds-area" class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar px-1">
+        <span class="text-xs text-white/30 italic mx-auto">Sin ligas bajadas</span>
+      </div>
+    </section>
+
+    <!-- Zona 2: Centro de Mesa (Mazo + Carta en Mesa) -->
+    <section class="w-full flex items-center justify-center gap-3 sm:gap-8 py-1 shrink-0 table-center">
+      
+      <!-- Mazo de Robo -->
+      <div class="flex flex-col items-center gap-1">
+        <button id="deck-pile" type="button" aria-label="Tomar del mazo" class="relative w-[64px] h-[94px] card-back flex items-center justify-center active:scale-95 transition cursor-pointer disabled:cursor-default focus-visible:ring-2 focus-visible:ring-amber-300">
+          <div class="z-10 bg-black/80 px-2.5 py-0.5 rounded-full border border-amber-300/60">
+            <span id="deck-count" class="text-xs font-extrabold text-amber-300">24</span>
+          </div>
+        </button>
+        <span class="text-[10px] uppercase tracking-wider font-bold text-emerald-200/90">Mazo</span>
+      </div>
+
+      <!-- Carta Boca Arriba en Mesa -->
+      <div class="flex flex-col items-center gap-1">
+        <div id="center-card-slot" class="relative w-[64px] h-[94px] rounded-xl border-2 border-dashed border-amber-300/35 bg-black/25 flex items-center justify-center transition">
+          <span class="text-[10px] text-white/45 text-center px-1 leading-tight">Centro vacío</span>
+        </div>
+        <span id="center-card-label" class="text-center text-[10px] uppercase tracking-wider font-bold text-amber-300">Carta en Mesa</span>
+      </div>
+
+      <button id="table-tray" type="button" class="table-tray" disabled>
+        <span class="tray-mark" aria-hidden="true">↷</span>
+        <span id="tray-label">Pasar carta</span>
+      </button>
+
+    </section>
+
+    <!-- Zona 3: Tus Ligas en Mesa -->
+    <section class="w-full rounded-2xl bg-black/25 border border-amber-400/20 p-1.5 flex flex-col min-h-[74px] max-h-[26%] shrink-0">
+      <div class="flex items-center justify-between px-1.5 mb-1">
+        <span class="text-[10px] uppercase tracking-wider font-bold text-amber-300">Tus Ligas <span class="text-white/55 font-normal">(toca para pegar)</span></span>
+        <span id="player-goal-badge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/40">0 / 9</span>
+      </div>
+      <div id="player-melds-area" class="flex-1 flex items-center gap-2.5 overflow-x-auto no-scrollbar px-1">
+        <span class="text-xs text-white/35 italic mx-auto">Combina la carta en mesa con 2+ cartas de tu mano</span>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ZONA INFERIOR: Tu Mano y Botones de Acción Táctiles -->
+  <footer class="w-full max-w-lg mx-auto bg-gradient-to-t from-black/95 via-black/80 to-transparent pt-1.5 pb-3 px-2.5 flex flex-col gap-1.5 shrink-0 z-20">
+    
+    <!-- Encabezado de Mano y Ordenamiento -->
+    <div class="w-full">
+      <div class="flex items-center justify-between px-1 mb-0.5">
+        <span id="player-hand-label" class="text-[11px] font-bold text-amber-300">Tu Mano (8 cartas)</span>
+        <div class="flex gap-1.5">
+          <button id="btn-sort-rank" class="text-[10px] px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 active:scale-95 text-white font-medium transition">Ordenar Número</button>
+          <button id="btn-sort-suit" class="text-[10px] px-2.5 py-1 rounded-md bg-white/15 hover:bg-white/25 active:scale-95 text-white font-medium transition">Ordenar Palo</button>
+        </div>
+      </div>
+      
+      <!-- Contenedor fijo de las 8 cartas del jugador -->
+      <div id="player-hand" style="min-height:112px;height:112px;" class="w-full flex items-end justify-center pt-4 pb-1 px-1 overflow-visible relative"></div>
+    </div>
+
+    <div id="special-actions" class="special-actions">
+      <button id="skip-exchange" type="button" class="table-small-action">Saltar cambio</button>
+      <button id="hang-action" type="button" class="table-small-action hang-action" hidden>¡Ahorcar!</button>
+      <button id="skip-hang" type="button" class="table-small-action" hidden>Dejar pasar</button>
+    </div>
+
+  </footer>
+
+  <!-- NOTIFICACIÓN DE INTERCAMBIO INICIAL -->
+  <div id="swap-toast" class="fixed inset-x-4 top-24 max-w-sm mx-auto bg-slate-900/95 backdrop-blur-md border-2 border-amber-400/85 rounded-2xl p-3.5 shadow-2xl z-50 hidden flex-col items-center text-center animate-pop">
+    <span class="text-xs font-bold uppercase tracking-wider text-amber-400 mb-2">🔄 Cambio Inicial Realizado</span>
+    <div class="flex items-center justify-center gap-4 w-full text-xs">
+      <div class="flex flex-col items-center">
+        <span class="text-slate-400 mb-1">Entregaste</span>
+        <span id="swap-gave-label" class="px-2.5 py-1 rounded-lg bg-rose-500/20 text-rose-200 font-bold border border-rose-400/35">-</span>
+      </div>
+      <span class="text-amber-400 font-bold text-base">⇄</span>
+      <div class="flex flex-col items-center">
+        <span class="text-slate-400 mb-1">Recibiste</span>
+        <span id="swap-got-label" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-200 font-bold border border-emerald-400/35">-</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE REGLAS OFICIALES (WIKIPEDIA) -->
+  <div id="modal-rules" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+    <div class="bg-slate-900 border border-amber-500/40 rounded-2xl max-w-md w-full max-h-[82dvh] flex flex-col shadow-2xl overflow-hidden animate-pop">
+      <div class="px-4 py-3 bg-gradient-to-r from-emerald-950 to-slate-900 border-b border-white/10 flex items-center justify-between">
+        <h2 class="font-display text-base font-bold text-amber-400">Reglamento Oficial de Conquián</h2>
+        <button id="btn-close-rules" class="p-1.5 rounded-lg bg-white/10 text-white/70 hover:text-white">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <div>
+          <h3 class="font-bold text-amber-300">🏆 Meta: Bajar 9 cartas combinadas (9/9)</h3>
+          <p>Se reparten <strong>8 cartas</strong> por jugador, pero ganas únicamente al reunir <strong>9 cartas combinadas</strong> en tus ligas en mesa (8 de tu mano + 1 tomada del centro). Si bajas 8 y pagas con tu última carta, sigues jugando con 0 en mano esperando ligar la 9ª del centro. Si se agota el mazo, hay <strong>Tablas</strong>.</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-emerald-400">🔄 1. Cambio Inicial</h3>
+          <p>Al iniciar, elige 1 carta de tu mano para intercambiarla con Don Ramiro (o pulsa <em>Saltar cambio</em>).</p>
+        </div>
+        <div>
+          <h3 class="font-bold text-emerald-400">🃏 2. Voltear al Centro y Pagar Descarte</h3>
+          <p>La carta volteada del mazo <strong>nunca entra a tu mano</strong>. Si el centro está vacío, toca el <strong>mazo</strong> para voltear una carta. Con la carta boca arriba tienes estas opciones:</p>
+          <ul class="list-disc pl-5 mt-1 space-y-1">
+            <li><strong>Usarla:</strong> Selecciónala con 2+ cartas de tu mano y toca la <strong>carta del centro</strong>, o toca una de <strong>tus propias ligas</strong> para pegarla. Después selecciona una carta de tu mano y toca la <strong>bandeja</strong> para pagar el descarte.</li>
+            <li><strong>Rechazar o pasar:</strong> Si la carta viene de Don Ramiro, toca la <strong>bandeja</strong> para rechazarla y luego toca el mazo para voltear la tuya. Si tú volteaste la carta, pasarla cede el turno.</li>
+          </ul>
+        </div>
+        <div>
+          <h3 class="font-bold text-rose-400">⚡ 3. ¡Ahorcar! (Forzar carta)</h3>
+          <p>Si sale una carta en el centro que encaja en una liga ya bajada por Don Ramiro y él intenta pasarla, pulsa <strong>⚡ ¡Ahorcar!</strong> para obligarlo a pegarla y pagar descarte.</p>
+          <label class="mt-2 flex items-center gap-2 text-sm">
+            <input id="hang-practice" type="checkbox">
+            Ampliar a 8 segundos desde el próximo aviso
+          </label>
+        </div>
+        <div>
+          <h3 class="font-bold text-emerald-400">📐 4. Baraja de 40 cartas</h3>
+          <p>Valores del 1 al 7, 10 (Sota), 11 (Caballo) y 12 (Rey). Sin 8 ni 9: el <strong>7 conecta directo con 10-11-12</strong> en corridas del mismo palo.</p>
+        </div>
+      </div>
+      <div class="p-3 border-t border-white/10 bg-slate-950/60">
+        <button id="btn-accept-rules" class="w-full py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold text-sm transition">
+          ¡Entendido, a jugar!
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./game.js" defer></script>
+  <script src="./register-worker.js" defer></script>
+</body>
+</html>

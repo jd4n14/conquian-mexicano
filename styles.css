@@ -1,0 +1,322 @@
+:root {
+  --felt-dark: #072b1a;
+  --felt-mid: #0d442b;
+  --felt-light: #145c3b;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--felt-dark);
+  background-image: radial-gradient(circle at 50% 42%, var(--felt-light) 0%, var(--felt-mid) 56%, var(--felt-dark) 100%);
+  color: #f8fafc;
+  margin: 0;
+  padding: 0;
+  height: 100dvh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.font-display {
+  font-family: 'Cinzel', serif;
+}
+
+.felt-pattern {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+  background-size: 16px 16px;
+}
+
+/* ZONA SEGURA SUPERIOR: 56px a la izquierda para no chocar con el botón flotante 'X' */
+.safe-header {
+  padding-left: 56px;
+  padding-right: 10px;
+  padding-top: 8px;
+  padding-bottom: 6px;
+}
+
+/* CARTA ESPAÑOLA CON DIMENSIONES EXPLÍCITAS (56px x 84px) */
+.spanish-card {
+  background: linear-gradient(155deg, #ffffff 0%, #f6efe0 100%);
+  border-radius: 9px;
+  border: 1.5px solid #dfd3ba;
+  box-shadow: 0 5px 12px rgba(0, 0, 0, 0.55), inset 0 0 0 1.5px #ffffff;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 4px 5px;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+.card-size-normal {
+  width: 56px;
+  height: 84px;
+}
+
+.card-size-center {
+  width: 64px;
+  height: 94px;
+}
+
+.card-size-meld {
+  width: 42px;
+  height: 64px;
+  padding: 3px 4px;
+  border-radius: 7px;
+}
+
+.spanish-card.selected {
+  transform: translateY(-16px) scale(1.05);
+  border-color: #facc15;
+  box-shadow: 0 12px 22px rgba(0, 0, 0, 0.7), 0 0 0 2.5px #facc15;
+  z-index: 45 !important;
+}
+
+.spanish-card.faceup-active {
+  border-color: #38bdf8;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.75), 0 6px 14px rgba(0, 0, 0, 0.55);
+}
+
+/* Reverso ornamental de carta española */
+.card-back {
+  background: linear-gradient(135deg, #991b1b 0%, #7f1d1d 100%);
+  border: 2px solid #fde68a;
+  border-radius: 9px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.card-back::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgba(253, 224, 71, 0.45);
+  border-radius: 5px;
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(253, 224, 71, 0.13) 0px,
+    rgba(253, 224, 71, 0.13) 3px,
+    transparent 3px,
+    transparent 8px
+  );
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes popIn {
+  0% { transform: scale(0.88); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop {
+  animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pulseBorder {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); }
+  50% { box-shadow: 0 0 0 6px rgba(250, 204, 21, 0); }
+}
+.pulse-action {
+  animation: pulseBorder 1.7s infinite;
+}
+
+@keyframes pulseDanger {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.85); }
+  50% { box-shadow: 0 0 0 7px rgba(244, 63, 94, 0); }
+}
+.pulse-danger {
+  animation: pulseDanger 1.2s infinite;
+}
+
+.result-banner {
+  flex-shrink: 0;
+}
+
+.spanish-card.recent-card {
+  outline: 2px solid #c4b5fd;
+  outline-offset: -3px;
+}
+
+.recent-meld {
+  box-shadow: inset 0 0 0 2px #a78bfa;
+}
+
+.spanish-card.selected {
+  outline: 2px solid #713f12;
+  outline-offset: -4px;
+}
+
+.spanish-card:focus-visible {
+  outline: 3px solid #38bdf8;
+  outline-offset: -3px;
+}
+
+.spanish-card {
+  justify-content: center;
+  align-items: center;
+}
+
+.card-rank {
+  position: absolute;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.card-size-meld .card-rank {
+  font-size: 0.75rem;
+}
+
+.card-rank-top {
+  top: 4px;
+  left: 4px;
+}
+
+.card-rank-bottom {
+  right: 4px;
+  bottom: 4px;
+  transform: rotate(180deg);
+}
+
+.card-suit {
+  display: grid;
+  place-items: center;
+}
+
+.felt-pattern {
+  background-image:
+    radial-gradient(ellipse at 50% 40%, #245b40 0%, #0a301e 65%, #041b12 100%),
+    radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+  background-size: 100% 100%, 5px 5px;
+  background-blend-mode: soft-light;
+}
+
+.ramiro-hand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  min-height: 46px;
+  flex-shrink: 0;
+}
+
+.ramiro-hand-copy {
+  display: grid;
+}
+
+.ramiro-fan {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 90px;
+  min-height: 44px;
+  padding: 0 0.5rem;
+}
+
+.ramiro-fan:enabled {
+  cursor: pointer;
+}
+
+.ramiro-fan:enabled:focus-visible,
+.table-tray:focus-visible {
+  outline: 2px solid #fcd34d;
+  outline-offset: 2px;
+}
+
+.ramiro-card {
+  width: 21px;
+  height: 32px;
+  margin-left: -5px;
+  border: 1px solid #f2d7a2;
+  border-radius: 4px;
+  background: repeating-linear-gradient(45deg, #742925 0 3px, #9e3b31 3px 5px);
+  box-shadow: inset 0 0 0 2px #6e2626, 0 2px 1px #381912, 0 4px 5px #0009;
+  transform-origin: 50% 90%;
+  transform: rotate(var(--fan-angle));
+}
+
+.table-center {
+  perspective: 600px;
+}
+
+#deck-pile {
+  transform: rotateX(8deg);
+  box-shadow: 0 2px #eed6a6, 0 4px #875e45, 0 6px #e3c898, 0 8px #644132, 0 12px 12px #0008;
+}
+
+#deck-pile:enabled:active {
+  transform: rotateX(8deg) translateY(3px);
+}
+
+.spanish-card {
+  box-shadow: 0 2px 0 #c5a986, 0 4px 0 #8e6d52, 0 7px 10px #0007, inset 0 0 0 1.5px #fff;
+}
+
+.spanish-card.faceup-active {
+  box-shadow: 0 3px 0 #966d50, 0 7px 11px #0009;
+}
+
+.table-tray {
+  display: grid;
+  place-content: center;
+  min-width: 66px;
+  max-width: 92px;
+  min-height: 76px;
+  padding: 0.35rem;
+  border: 1px solid #b48856;
+  border-radius: 12px;
+  background: linear-gradient(145deg, #4c2f22, #23170f);
+  box-shadow: inset 0 4px 8px #000b, 0 3px 0 #26160f, 0 6px 9px #0008;
+  color: #ffdfae;
+  font-size: 0.75rem;
+  line-height: 1.1;
+}
+
+.table-tray:disabled {
+  opacity: 0.45;
+}
+
+.tray-mark {
+  font-size: 1.5rem;
+}
+
+.special-actions:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.table-small-action {
+  padding: 0.4rem 0.7rem;
+  border: 1px solid #ffffff30;
+  border-radius: 8px;
+  background: #0005;
+  font-size: 0.75rem;
+}
+
+.hang-action {
+  background: #9f1239;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spanish-card,
+  #deck-pile {
+    transition: none;
+  }
+}
